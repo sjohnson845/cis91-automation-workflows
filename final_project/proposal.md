@@ -17,6 +17,8 @@ The prototype will use *The Pigman* as its initial novel. The system will prepar
 
 The workflow validates and structures the inputs, invokes a reusable lesson-retrieval sub-workflow, retrieves the original lesson and guidance, and sends that material, along with the teacher’s request, to an AI model. The system checks the proposed adaptation, presents it to the teacher, and logs it. The teacher reviews the recommendation and decides whether and how to use it. The process preserves daily reading, thinking, and writing; allows individual PRREE activities to be omitted or modified; and maintains the link between daily writing prompts and the novel’s culminating project. The system-workflow diagram illustrates retrieval, AI generation, output validation, error handling, teacher review, and an optional approval, revision, and saving loop.
 
+![CBL-AI System Workflow](CBL-AI-Workflow.png)
+
 ## 3. APIs, Services, and AI Use
 
 OpenRouter API provides access to an AI language model to interpret the original lesson and generate a context-sensitive instructional adaptation. Google Drive API provides access to prepared lesson records and, in a later phase, storage for teacher-approved adaptations; original documents remain the authoritative curriculum sources. The n8n REST API is used by the pi AI coding agent during development to create, inspect, and update workflows; it is not part of the teacher-facing adaptation process. n8n Data Tables provide persistent internal logging of request metadata, workflow outcomes, and error information.
@@ -40,3 +42,5 @@ Evaluation scenarios will include shorter class periods, significant reading dif
 ## 7. Development Method and Longer-Term Direction
 
 The pi AI coding agent introduced in the course will assist with constructing and refining n8n workflows through the n8n REST API. Generated configurations will be inspected, tested, and revised; pi is a development aid, not a teacher-facing component. The longer-term goal is a freely available educational resource, with possible support for additional novels, independent-study formats, and AI-assisted literary discussions.
+
+![Future Local AI Architecture](CBL-AI-Future-Local-AI-Workflow.png)
