@@ -1,0 +1,89 @@
+{
+  "name": "SJ - CBL S3 Connection Test",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        -48
+      ],
+      "id": "18778e66-5a07-40e3-b925-88ad7ab0a5bb",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "bucketName": "resultsmatter-cbl-development",
+        "fileKey": "cbl-test.json"
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -48
+      ],
+      "id": "08e5406a-8a9c-476f-bf26-64f3f1c441ef",
+      "name": "Download a file",
+      "credentials": {
+        "aws": {
+          "id": "fzFJOOnaHZALPZVI",
+          "name": "Results Matter - CBL S3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "lesson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        -48
+      ],
+      "id": "aecc198b-b4de-4bd8-9db5-9fe1dee9799f",
+      "name": "Extract from File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download a file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0450ccbc-74ae-4489-bfef-b81cf02da09a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "74ee99bc740c6dac711ced63f616b978808d56ad1bdf9d964ab20472df081c38"
+  },
+  "nodeGroups": [],
+  "id": "ZYilA5rAzjyWjlIU",
+  "tags": []
+}
