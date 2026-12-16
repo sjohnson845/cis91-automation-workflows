@@ -1,13 +1,6 @@
 Ethics Reflection -- Applicant Screening Assistant
 
-The bias test produced a notable difference between the two rounds. In
-Round A, when applicant names were anonymized, AI scores varied by only
-one point (21--22). In Round B, when names were visible, scores varied
-by five points (18--23), a four-point increase. This exceeds the
-assignment's two-point threshold and suggests (but does not establish)
-that applicant names may have influenced the AI's evaluations. This
-could also reflect differences in model behavior and response
-variability.
+The bias test produced a difference between the two rounds. In Round A, when applicant names were anonymized, AI scores varied by only one point (21–22). In Round B, when names were visible, scores varied by three points (19–22), a two-point increase in the range. Although this does not exceed the assignment's threshold of more than two points, Olawaseun's individual score decreased by three points when the name was visible. This warrants further investigation, but does not establish that the applicant's name caused the difference. Other factors, including model variability, may also contribute.
 
 Separating objective scoring from AI analysis is important because
 measurable qualifications, such as experience, education,
