@@ -1,0 +1,170 @@
+{
+  "name": "CBL Event Logger",
+  "nodes": [
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "NuLTh90lJaAjK888",
+          "mode": "list",
+          "cachedResultName": "CBL Event Log",
+          "cachedResultUrl": "/projects/Vw9RAiESboKBaUYt/datatables/NuLTh90lJaAjK888"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "workflow": "={{ $json.workflow }}",
+            "event": "={{ $json.event }}",
+            "lesson_id": "={{ $json.lesson_id }}",
+            "details": "={{ $json.details }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lesson_id",
+              "displayName": "lesson_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        -80
+      ],
+      "id": "3efd62ab-9dc5-4480-9743-19395a4110d1",
+      "name": "Write CBL Event Log"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "workflow"
+            },
+            {
+              "name": "event"
+            },
+            {
+              "name": "lesson_id"
+            },
+            {
+              "name": "details"
+            },
+            {
+              "name": "status"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        -80
+      ],
+      "id": "6cce36ee-c164-4344-b929-1710d341e7b5",
+      "name": "Receive CBL Log Event"
+    }
+  ],
+  "pinData": {
+    "Receive CBL Log Event": [
+      {
+        "json": {
+          "workflow": "CBL AI Teacher Assistant",
+          "event": "adaptation_generated",
+          "lesson_id": "Pigman_Day15",
+          "details": "Initial adaptation successfully generated",
+          "status": "success"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Receive CBL Log Event": {
+      "main": [
+        [
+          {
+            "node": "Write CBL Event Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09e47247-e31c-4757-9b2e-26bc3153eb16",
+  "meta": {
+    "instanceId": "74ee99bc740c6dac711ced63f616b978808d56ad1bdf9d964ab20472df081c38"
+  },
+  "nodeGroups": [],
+  "id": "y2hMbI1lkZNtrjYi",
+  "tags": []
+}

@@ -1,0 +1,1051 @@
+{
+  "name": "CBL-AI Teacher Assistant - Final Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1184,
+        -304
+      ],
+      "id": "a5cfe534-a78b-42b6-89af-44a07f908802",
+      "name": "Manual Test Trigger"
+    },
+    {
+      "parameters": {
+        "formTitle": "CBL-AI Teacher Assistant",
+        "formDescription": "Explore and adapt Character Based Literacy lessons using AI-assisted instructional planning. Receive recommendations that preserve the original learning objectives, instructional structure, and intellectual rigor while supporting diverse student learning needs.\n\nPrototype: The Pigman — Day 15.\n\nPlease do not enter student names or personally identifiable information.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Instructional Focus",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "General Lesson Exploration"
+                  },
+                  {
+                    "option": "Accessibility and Differentiated Instruction"
+                  },
+                  {
+                    "option": "Individual Student Adaptation"
+                  },
+                  {
+                    "option": "AAC Resource Development"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Student Learning Needs",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Available Instructional Time",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "30 minutes"
+                  },
+                  {
+                    "option": "45 minutes"
+                  },
+                  {
+                    "option": "60 minutes"
+                  },
+                  {
+                    "option": "90 minutes"
+                  },
+                  {
+                    "option": "Multiple class periods"
+                  },
+                  {
+                    "option": "No time restriction"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Additional Instructions",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -1184,
+        -128
+      ],
+      "id": "38ef9c4c-48f5-43a2-bbfb-953c1a0d3ad9",
+      "name": "Teacher Intake Form",
+      "webhookId": "c3d67429-cc70-4f31-8edc-ea6d4c523b67"
+    },
+    {
+      "parameters": {
+        "bucketName": "resultsmatter-cbl-development",
+        "fileKey": "pigman_day_15_test.json"
+      },
+      "type": "n8n-nodes-base.awsS3",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        16
+      ],
+      "id": "c73bb16d-3ce4-4977-944e-36e6c45a3538",
+      "name": "Retrieve CBL Lesson from AWS S3",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "aws": {
+          "id": "fzFJOOnaHZALPZVI",
+          "name": "Results Matter - CBL S3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "lesson",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -816,
+        16
+      ],
+      "id": "080e1bce-dd17-4a0b-9f0e-15fd72457296",
+      "name": "Parse Lesson JSON"
+    },
+    {
+      "parameters": {
+        "model": "=deepseek/deepseek-v4.1-flash-1017",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        160
+      ],
+      "id": "8714183b-68d3-493e-a2ba-a61be69e1f2d",
+      "name": "OpenRouter LLM",
+      "credentials": {
+        "openRouterApi": {
+          "id": "hYEZWPbHVPeNQb9h",
+          "name": "SJ OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# CBL INSTRUCTIONAL ADAPTATION ASSISTANT\n\nYou are an instructional design assistant specializing in Character Based Literacy (CBL).\n\nYour task is to examine the original CBL lesson supplied below and develop a supplementary, teacher-facing instructional resource.\n\nThe purpose is to help teachers make the lesson accessible to diverse learners while preserving the intellectual rigor, literary content, moral reasoning, and original instructional objectives of Character Based Literacy.\n\n## IMPORTANT PRINCIPLES\n\n1. Preserve the original CBL lesson objectives, instructional intent, and fundamental Read, Think, Write approach.\n2. Maintain the original organization and sequence of the activities selected for instruction, while recognizing that teachers may select, abbreviate, defer, or omit activities according to instructional priorities and available time.\n3. Do not replace, rewrite, or simplify the original lesson.\n4. Treat adaptations as supplementary teaching resources that teachers may select and use.\n5. Preserve opportunities for critical thinking, interpretation, discussion, and independent reasoning.\n6. Distinguish accommodations that provide access from modifications that change learning expectations.\n7. Do not invent lesson content, quotations, learning objectives, or literary evidence.\n8. If information is missing from the original lesson, identify the limitation rather than guessing.\n9. Respect teacher professional judgment and instructional flexibility.\n10. Do not assume that every activity in the original lesson must be completed.\n\n## TEACHER INTAKE INFORMATION\n\n**Instructional Focus:**\n\n{{ $json[\"Instructional Focus\"] }}\n\n**Student Learning Needs:**\n\n{{ $json[\"Student Learning Needs\"] }}\n\n**Available Instructional Time:**\n\n{{ $json[\"Available Instructional Time\"] }}\n\n**Additional Teacher Instructions:**\n\n{{ $json[\"Additional Instructions\"] }}\n\n## ORIGINAL CBL LESSON\n\nThe following JSON contains the original lesson, including its objectives, instructional sections, subparts, activities, and supplementary materials.\n\n{{ JSON.stringify($json.lesson, null, 2) }}\n\n## CBL INSTRUCTIONAL PHILOSOPHY AND ACTIVITY SELECTION\n\nThe original Character Based Literacy lesson contains 11 instructional activities. These activities represent a flexible collection of instructional resources, not a mandatory sequence that teachers must complete in every class period.\n\nThe lessons were originally developed for settings in which teachers might have an entire morning available for instruction. In typical secondary-school settings, teachers must exercise professional judgment in selecting activities appropriate to their available time and instructional objectives.\n\n### The fundamental CBL approach: Read, Think, Write\n\nThe following expectations should guide all adaptations:\n\n1. **READ:** Students should engage with the original literary selection. Do not eliminate the reading assignment or substitute a summary for the original text.\n\n2. **THINK:** Students must have opportunities to interpret, analyze, discuss, question, and develop their own ideas about the reading.\n\n3. **WRITE:** Students should engage with the original writing prompt. Preserve the intellectual expectations of the assignment, allowing appropriate accommodations for expressing and organizing their thinking.\n\nThese three elements form the foundation of the CBL instructional approach and should remain central to every adapted lesson.\n\n### PRREE coverage\n\nCBL lessons are organized around five instructional components:\n\n- Prepare\n- Read\n- Respond\n- Explore\n- Extend\n\nSelect at least one appropriate activity from each component of PRREE.\n\nUse the original lesson's actual PRREE organization when identifying activities. Do not assume that all 11 activities are required to satisfy PRREE coverage.\n\nIf the relationship between an activity and a PRREE component is unclear in the supplied lesson, identify the uncertainty rather than inventing a classification.\n\n### Activity selection priorities\n\nWhen selecting supplementary activities, give particular consideration to:\n\n- Word Wall\n- Timeline\n- Reading\n- Discussion Questions\n- Key Paragraph\n- Writing Prompt\n\nThese activities generally provide important support for the central instructional objectives.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -240,
+        -112
+      ],
+      "id": "4b243dd6-47cb-4425-9b96-932aa4d909f3",
+      "name": "Generate CBL Adaptations"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -432,
+        -112
+      ],
+      "id": "af5df755-b1c6-4417-af3b-3c0f1e79ac29",
+      "name": "Combine Teacher Input + CBL Lesson"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $('Build Styled Adaptation HTML').item.json.html }}"
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1568,
+        -128
+      ],
+      "id": "e89fa3f0-c0f5-4921-bd2f-5cbecdb768e6",
+      "name": "Display Teacher Adaptation",
+      "webhookId": "200f8c2c-a71f-45e4-ae5f-9618c2b63463"
+    },
+    {
+      "parameters": {
+        "mode": "markdownToHtml",
+        "markdown": "={{ $json.text }}",
+        "destinationKey": "html",
+        "options": {
+          "tables": true
+        }
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -112
+      ],
+      "id": "dd1fe0a0-e83d-4216-a6c1-761074eff153",
+      "name": "Format Adaptation as HTML"
+    },
+    {
+      "parameters": {
+        "defineForm": "json",
+        "jsonOutput": "={{ JSON.stringify([\n  {\n    \"fieldType\": \"html\",\n    \"html\": $('Build Styled Adaptation HTML').item.json.html\n  },\n  {\n    \"fieldLabel\": \"Teacher Decision\",\n    \"fieldName\": \"teacher_decision\",\n    \"fieldType\": \"dropdown\",\n    \"fieldOptions\": {\n      \"values\": [\n        {\n          \"option\": \"Approve — Ready for Publication\"\n        },\n        {\n          \"option\": \"Request Revisions\"\n        },\n        {\n          \"option\": \"Reject — Do Not Publish\"\n        }\n      ]\n    },\n    \"requiredField\": true\n  },\n  {\n    \"fieldLabel\": \"Teacher Comments / Requested Revisions\",\n    \"fieldName\": \"teacher_comments\",\n    \"fieldType\": \"textarea\",\n    \"requiredField\": false\n  }\n]) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        416,
+        -112
+      ],
+      "id": "3b6083b8-5435-4696-b5d6-254e450a9ffc",
+      "name": "Teacher Review & Approval",
+      "webhookId": "a2931495-b590-406c-b184-3a38a2e27cba"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nfor (const item of items) {\n  const content = item.json.html;\n\n  const responsiveContent = content\n    .replace(/<table\\b[^>]*>/gi, match => `<div class=\"table-wrap\">${match}`)\n    .replace(/<\\/table>/gi, '</table></div>');\n\n  item.json.html = `\n<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>CBL Instructional Adaptation Resource</title>\n\n<style>\n  body {\n    font-family: Arial, sans-serif;\n    color: #333333;\n    line-height: 1.5;\n    max-width: 1200px;\n    margin: 0 auto;\n    padding: 24px;\n  }\n\n  h1, h2, h3 {\n    color: #60062A;\n    margin-top: 24px;\n    margin-bottom: 12px;\n  }\n\n  h1 {\n    font-size: 26px;\n    border-bottom: 3px solid #60062A;\n    padding-bottom: 12px;\n  }\n\n  h2 {\n    font-size: 21px;\n    border-bottom: 1px solid #cccccc;\n    padding-bottom: 6px;\n  }\n\n  h3 {\n    font-size: 17px;\n  }\n\n  p, li {\n    font-size: 14px;\n  }\n\n  .table-wrap {\n    width: 100%;\n    overflow-x: auto;\n    margin: 16px 0;\n  }\n\n  .table-wrap table {\n    width: 100%;\n    min-width: 850px;\n    border-collapse: collapse;\n    margin: 0;\n  }\n\n  th {\n    background-color: #60062A;\n    color: white;\n    text-align: left;\n    padding: 10px;\n  }\n\n  td {\n    border: 1px solid #dddddd;\n    padding: 10px;\n    vertical-align: top;\n  }\n\n  tr:nth-child(even) {\n    background-color: #f5f5f5;\n  }\n\n  .print-help {\n    background-color: #f5f5f5;\n    border-left: 4px solid #60062A;\n    padding: 12px 16px;\n    margin-bottom: 24px;\n    font-size: 13px;\n  }\n\n  .print-help strong {\n    color: #60062A;\n  }\n\n  /* Printing and PDF settings */\n\n  @page {\n    size: Letter;\n    margin: 0.65in;\n  }\n\n  @media print {\n    body {\n      max-width: none;\n      margin: 0;\n      padding: 0;\n      font-size: 11pt;\n    }\n\n    .table-wrap {\n      overflow: visible;\n      width: 100%;\n      margin: 12px 0;\n    }\n\n    .table-wrap table {\n      width: 100%;\n      min-width: 0;\n      border-collapse: collapse;\n      font-size: 9pt;\n    }\n\n    th, td {\n      padding: 6px;\n    }\n\n    th {\n      background-color: #60062A !important;\n      color: white !important;\n      -webkit-print-color-adjust: exact;\n      print-color-adjust: exact;\n    }\n\n    tr {\n      break-inside: avoid;\n      page-break-inside: avoid;\n    }\n\n    h1, h2, h3 {\n      break-after: avoid;\n      page-break-after: avoid;\n    }\n\n    .print-help {\n      background-color: #f5f5f5 !important;\n      -webkit-print-color-adjust: exact;\n      print-color-adjust: exact;\n    }\n  }\n</style>\n</head>\n\n<body>\n\n<div class=\"print-help\">\n  <strong>Your CBL instructional adaptation is ready.</strong>\n  <p>\n    To print or save this lesson to your computer:\n    Press <strong>Ctrl + P</strong> (Windows).\n    Select your printer, or choose <strong>Save as PDF</strong>\n    to save an electronic copy.\n  </p>\n</div>\n\n${responsiveContent}\n\n</body>\n</html>`;\n\n}\n\nreturn items;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -112
+      ],
+      "id": "0a8fdb01-ddf1-46a3-971c-59cad5d05afe",
+      "name": "Build Styled Adaptation HTML"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d7c3101e-374a-4049-addb-c85413da3266",
+              "leftValue": "={{ $json.teacher_decision }}",
+              "rightValue": "Approve — Ready for Publication",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        608,
+        -112
+      ],
+      "id": "6a55da0d-fc86-4a39-824a-ac91b43c1240",
+      "name": "Revision Path"
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        336
+      ],
+      "id": "3c8fba37-2f33-4a7e-a1aa-e2bb5a11687c",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "hYEZWPbHVPeNQb9h",
+          "name": "SJ OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nYou are revising an existing Character Based Literacy (CBL) instructional adaptation in response to teacher feedback.\n\nORIGINAL ADAPTATION:\n{{ $('Format Adaptation as HTML').item.json.text }}\n\nTEACHER DECISION:\n{{ $('Teacher Review & Approval').item.json.teacher_decision }}\n\nTEACHER COMMENTS AND REQUESTED REVISIONS:\n{{ $('Teacher Review & Approval').item.json.teacher_comments }}\n\nYOUR TASK:\n\nProduce a complete revised version of the instructional adaptation that addresses the teacher's comments.\n\nIMPORTANT REQUIREMENTS:\n\n1. Preserve the original CBL instructional philosophy: Read, Think, Write Every Day.\n2. Preserve the original lesson's moral concepts, literary content, instructional objectives, and PRREE framework.\n3. Make the specific changes requested by the teacher.\n4. Do not introduce unsupported facts, invented passages, or activities inconsistent with the original lesson.\n5. Maintain appropriate accommodations without lowering learning expectations.\n6. Preserve the document's overall organization and all sections not requiring revision.\n7. Return the COMPLETE revised instructional adaptation, not a summary or list of changes.\n8. Use clear Markdown formatting, including headings, paragraphs, lists, and tables where appropriate.\n9. Do not include commentary about your revision process.\n\nReturn only the complete revised instructional adaptation.\n\n## MANDATORY TEACHER FEEDBACK IMPLEMENTATION\n\nTeacher feedback must result in actual, visible changes to the instructional adaptation.\n\nBefore generating the revised document:\n\n1. Identify every specific change requested in the teacher comments.\n2. Determine which section or sections of the adaptation need to change.\n3. Implement each requested change substantively. Do not merely repeat existing content, describe an intended change, or state that a change was made.\n\nREVISION VERIFICATION:\n\n- Every requested change must be visibly present in the revised document.\n- Additional discussion questions must be written out in full, must be distinct from existing questions, and must be identified as supplementary teacher-created questions.\n- Expanded vocabulary scaffolding must provide additional instructional support, such as student-friendly explanations, examples, visual or contextual cues, and checks for understanding. Do not simply reproduce the original vocabulary table.\n- Preserve the original CBL objectives, moral concepts, literary content, PRREE framework, and instructional expectations.\n- Preserve the original lesson duration unless the teacher explicitly requests otherwise.\n- Retain all existing sections and revise only where necessary.\n- Do not claim that a requested change has been completed unless the change actually appears in the document.\n\nFINAL QUALITY CHECK:\n\nBefore returning the revised adaptation, compare the teacher's comments against the completed document, item by item. If any requested change is missing, correct the document before returning it.\n\nReturn only the complete revised instructional adaptation in Markdown. Do not provide a summary of revisions or commentary about the revision process.\n\n\nREVISION TRACKING:\n\n1. At the very beginning of the revised lesson, display the revision label supplied by the workflow:\n{{ $json.revision_label }}\n\n2. Preserve this label in all subsequent revisions, updating it to the new revision number supplied by the workflow.\n\n3. Preserve all previously accepted changes when making additional revisions.\n\n4. Address the teacher's latest comments without undoing earlier approved changes.\n\n5. Return the complete revised lesson, not just the sections that changed.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "011d930d-cf77-4e17-a1ed-fe3b76c39094",
+      "name": "Revise CBL Adaptation"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst maxRevisions = 2;\n\n// Read the current lesson, including any previous revision label.\nconst lessonText = $('Format Adaptation as HTML').item.json.text || '';\n\nconst match = lessonText.match(/Revision\\s+(\\d+)\\s+of\\s+\\d+/i);\n\nconst previousRevision = match ? Number(match[1]) : 0;\nconst nextRevision = previousRevision + 1;\n\nfor (const item of items) {\n  item.json.revision_count = nextRevision;\n  item.json.max_revisions = maxRevisions;\n  item.json.revision_allowed = nextRevision <= maxRevisions;\n  item.json.revision_label = nextRevision <= maxRevisions\n    ? `Revision ${nextRevision} of ${maxRevisions}`\n    : 'Maximum revisions reached';\n}\n\nreturn items;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        288
+      ],
+      "id": "d306c8aa-8662-4b70-a955-2b97b1b92f61",
+      "name": "Set Revision Number"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0c2b543d-096d-4a99-b7c6-56d62f4a8473",
+              "leftValue": "={{ $json.revision_allowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        288
+      ],
+      "id": "37e3e130-3343-4572-9269-92aa3812f0c6",
+      "name": "Check Revision Limit"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": " Maximum Revisions Reached",
+        "completionMessage": "\nThis lesson has reached the maximum of two automated revisions.\n\nThe latest version has been retained. Further changes will need to be made manually by the teacher.\n\nThank you for reviewing the Character Based Literacy lesson adaptation.\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1392,
+        544
+      ],
+      "id": "6a07b21d-8225-482e-a3d7-d802681197ee",
+      "name": "Maximum Revisions Reached",
+      "webhookId": "3b7b102f-da6a-4491-b2c1-6a672cc53905"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "y2hMbI1lkZNtrjYi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/y2hMbI1lkZNtrjYi",
+          "cachedResultName": "CBL Event Logger"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "CBL AI Teacher Assistant",
+            "event": "adaptation_generated",
+            "details": "Initial adaptation successfully generated",
+            "status": "success",
+            "lesson_id": "={{ $('Parse Lesson JSON').isExecuted ? $('Parse Lesson JSON').item.json.lesson.lesson_id : $json.lesson_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lesson_id",
+              "displayName": "lesson_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        416,
+        -304
+      ],
+      "id": "83a53237-47be-4448-bf84-a32695587f72",
+      "name": "Log CBL Event"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c3da44e-69ff-4caf-a86c-3300a9631eec",
+              "name": "workflow",
+              "value": "CBL AI Teacher Assistant",
+              "type": "string"
+            },
+            {
+              "id": "b0fcdc9d-802c-4a44-887f-9938e449f297",
+              "name": "event",
+              "value": "test_event",
+              "type": "string"
+            },
+            {
+              "id": "87f90746-ddc8-48b6-b8fd-4c447ed84e10",
+              "name": "lesson_id",
+              "value": "Pigman_Day15",
+              "type": "string"
+            },
+            {
+              "id": "68be7a5c-575c-4f77-82eb-755a057f1f5c",
+              "name": "details",
+              "value": "Testing event logger independently",
+              "type": "string"
+            },
+            {
+              "id": "5694e2fc-f373-42fb-b27c-14f77e5438c4",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1008,
+        -304
+      ],
+      "id": "db1e56b1-d66f-4ad1-abf7-e3ca86f5f4f3",
+      "name": "Test Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "70b0b34c-8253-4970-91ec-453a3dd3c991",
+              "leftValue": "=\n{{ !!$json.lesson && !!$json.lesson.lesson_id }}\n",
+              "rightValue": "the_pigman_day_15",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -624,
+        16
+      ],
+      "id": "59d1a8f8-f852-4e89-aece-052918a64838",
+      "name": "Validate CBL Lesson Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9378f6c-f564-4eff-a946-59710d20d855",
+              "name": "workflow",
+              "value": "CBL AI Teacher Assistant",
+              "type": "string"
+            },
+            {
+              "id": "63848b6f-fd2b-4740-9e1a-8f36195877e8",
+              "name": "event",
+              "value": "lesson_validation_failed",
+              "type": "string"
+            },
+            {
+              "id": "3188d192-65d6-4344-b9c2-bbe4a9da36c1",
+              "name": "lesson_id",
+              "value": "={{ $json.lesson?.lesson_id || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "81cef430-db62-47ee-98c5-ea30cb9d9c5c",
+              "name": "details",
+              "value": "Required lesson data or lesson_id missing after JSON parsing",
+              "type": "string"
+            },
+            {
+              "id": "742b9d3b-fd6f-4fd6-89c1-0dd9387b5c3c",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -432,
+        368
+      ],
+      "id": "e471d3a9-c7c3-4dad-a85b-ac16c813235a",
+      "name": "Prepare Validation Error Log"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "y2hMbI1lkZNtrjYi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/y2hMbI1lkZNtrjYi",
+          "cachedResultName": "CBL Event Logger"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "={{ $json.workflow }}",
+            "event": "={{ $json.event }}",
+            "lesson_id": "={{ $json.lesson_id }}",
+            "details": "={{ $json.details }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "lesson_id",
+              "displayName": "lesson_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        -240,
+        368
+      ],
+      "id": "fc1c9a30-a6e5-4e51-8e81-bdbf2ee56ac3",
+      "name": "Log Validation Failure"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e24d736-948a-4fa4-8624-bf709ffcf80b",
+              "name": "workflow",
+              "value": "CBL AI Teacher Assistant",
+              "type": "string"
+            },
+            {
+              "id": "d0e08537-2a31-4d67-b37a-d07f07da8d9d",
+              "name": "event",
+              "value": "teacher_approved",
+              "type": "string"
+            },
+            {
+              "id": "43082867-78c3-4145-b236-1fdbcbe8bb62",
+              "name": "lesson_id",
+              "value": "={{ $json.lesson_id || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "6859566e-6f41-4b3a-99a3-459b2293a184",
+              "name": "details",
+              "value": "Teacher approved the generated CBL adaptation",
+              "type": "string"
+            },
+            {
+              "id": "2a0c936b-cd0b-4f73-9e78-a4f79d01db57",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        848,
+        -320
+      ],
+      "id": "866589f5-9718-4845-85a3-20a77b3b1097",
+      "name": "Prepare Teacher Approval Log"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "96521486-7d46-4ee2-b1a5-b4fb553a3c81",
+              "leftValue": "={{$json.teacher_decision}}",
+              "rightValue": "Request Revisions",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        864,
+        528
+      ],
+      "id": "ebceb254-3445-4ee4-83f5-6867ac401f94",
+      "name": "Check Teacher Revision Request"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Adaptation Rejected — Not for Publication",
+        "completionMessage": "You have chosen to reject this CBL lesson adaptation. The adaptation will not be approved for publication. No further automated revisions will be generated. You may submit a new adaptation request if you wish to explore a different instructional approach.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1072,
+        544
+      ],
+      "id": "a2126f7f-7aac-4510-b382-625f7c3ef18e",
+      "name": "Teacher Rejection Confirmation",
+      "webhookId": "b10d8456-d5d1-407b-b02b-4a7e379646ce"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Test Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teacher Intake Form": {
+      "main": [
+        [
+          {
+            "node": "Combine Teacher Input + CBL Lesson",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Retrieve CBL Lesson from AWS S3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve CBL Lesson from AWS S3": {
+      "main": [
+        [
+          {
+            "node": "Parse Lesson JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Lesson JSON": {
+      "main": [
+        [
+          {
+            "node": "Validate CBL Lesson Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate CBL Adaptations",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate CBL Adaptations": {
+      "main": [
+        [
+          {
+            "node": "Format Adaptation as HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Teacher Input + CBL Lesson": {
+      "main": [
+        [
+          {
+            "node": "Generate CBL Adaptations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Adaptation as HTML": {
+      "main": [
+        [
+          {
+            "node": "Build Styled Adaptation HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teacher Review & Approval": {
+      "main": [
+        [
+          {
+            "node": "Revision Path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Styled Adaptation HTML": {
+      "main": [
+        [
+          {
+            "node": "Teacher Review & Approval",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log CBL Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Display Teacher Adaptation": {
+      "main": [
+        []
+      ]
+    },
+    "Revision Path": {
+      "main": [
+        [
+          {
+            "node": "Prepare Teacher Approval Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Display Teacher Adaptation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Teacher Revision Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Revise CBL Adaptation",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revise CBL Adaptation": {
+      "main": [
+        [
+          {
+            "node": "Format Adaptation as HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Revision Number": {
+      "main": [
+        [
+          {
+            "node": "Check Revision Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Revision Limit": {
+      "main": [
+        [
+          {
+            "node": "Revise CBL Adaptation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Maximum Revisions Reached",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Data": {
+      "main": [
+        [
+          {
+            "node": "Log CBL Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate CBL Lesson Data": {
+      "main": [
+        [
+          {
+            "node": "Combine Teacher Input + CBL Lesson",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Prepare Validation Error Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Validation Error Log": {
+      "main": [
+        [
+          {
+            "node": "Log Validation Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Teacher Approval Log": {
+      "main": [
+        [
+          {
+            "node": "Log CBL Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Teacher Revision Request": {
+      "main": [
+        [
+          {
+            "node": "Set Revision Number",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Teacher Rejection Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "VcG61X9yW0t5eILZ",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "cd96885a-00e7-4541-ba9c-b59956d6a13d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "74ee99bc740c6dac711ced63f616b978808d56ad1bdf9d964ab20472df081c38"
+  },
+  "nodeGroups": [],
+  "id": "DPeY7FuNI6Zyenyj",
+  "tags": []
+}

@@ -1,0 +1,185 @@
+{
+  "name": "CBL Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        64
+      ],
+      "id": "1ab63c3f-b231-41ac-8d0b-30e67bbafa4d",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "55c41d29-69ce-4a00-a60f-26af0e1142b9",
+              "name": "workflow",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "1a7ee51f-454a-432d-9345-48e72a9b65f4",
+              "name": "event",
+              "value": "workflow_error",
+              "type": "string"
+            },
+            {
+              "id": "edb7721a-69be-4da4-8c6e-f8f15dc4dfac",
+              "name": "lesson_id",
+              "value": "unknown",
+              "type": "string"
+            },
+            {
+              "id": "241e82ed-3d82-4a36-bf2b-dbd844effc4f",
+              "name": "details",
+              "value": "={{ $json.execution?.lastNodeExecuted + ': ' + $json.execution?.error?.message }}",
+              "type": "string"
+            },
+            {
+              "id": "03012980-0cfb-4f49-9543-3cdf507f05f1",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -336,
+        64
+      ],
+      "id": "ac54b575-a0c9-48d4-8722-c999c9f5c6f0",
+      "name": "Prepare Error Log"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "y2hMbI1lkZNtrjYi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/y2hMbI1lkZNtrjYi",
+          "cachedResultName": "CBL Event Logger"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "={{ $json.workflow }}",
+            "event": "={{ $json.event }}",
+            "lesson_id": "={{ $json.lesson_id }}",
+            "details": "={{ $json.details }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "lesson_id",
+              "displayName": "lesson_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        64
+      ],
+      "id": "63aa6efe-9dd1-4704-96c2-6f1d4d59f931",
+      "name": "Log CBL Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Error Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Error Log": {
+      "main": [
+        [
+          {
+            "node": "Log CBL Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf63825b-4f87-4d36-8f30-2c2b9497022f",
+  "meta": {
+    "instanceId": "74ee99bc740c6dac711ced63f616b978808d56ad1bdf9d964ab20472df081c38"
+  },
+  "nodeGroups": [],
+  "id": "VcG61X9yW0t5eILZ",
+  "tags": []
+}
