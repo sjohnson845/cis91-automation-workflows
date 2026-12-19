@@ -18,6 +18,14 @@ The project uses three n8n workflows:
 
 The main workflow retrieves structured lesson JSON from an AWS S3 development bucket and uses OpenRouter to access the DeepSeek language model for initial generation and revision.
 
+### Workflow Files
+
+The three exported n8n workflows are available directly in the `workflows/` folder:
+
+1. [CBL-AI Teacher Assistant — Final Demo](workflows/CBL-AI_Teacher_Assistant_Final_Demo.json) — Main instructional workflow.
+2. [CBL Event Logger](workflows/CBL_Event_Logger.json) — Records standardized workflow events in the `CBL Event Log` Data Table.
+3. [CBL Error Handler](workflows/CBL_Error_Handler.json) — Captures unexpected execution errors and forwards details to the Event Logger.
+
 See the [technical documentation](documentation.md), the [system architecture diagram (PDF)](diagrams/CBL_AI_Architecture.pdf), and the [architecture image (PNG)](diagrams/CBL_AI_Architecture.png).
 
 ## Repository Contents
