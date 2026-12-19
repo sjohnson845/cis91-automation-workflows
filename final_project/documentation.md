@@ -369,39 +369,140 @@ person involved as an end in themselves.
 
 # 4. Testing and Evaluation
 
-Testing was conducted iteratively during development using the
-structured Day 15 lesson from *The Pigman*. The cases below summarize
-the principal test paths exercised during development. Results
-distinguish successful workflow execution from instructional quality or
-complete verification of every edge case.
+Testing was conducted iteratively during development using the structured
+Day 15 lesson from *The Pigman*. The primary lesson file used by the
+prototype was `pigman_day_15_test.json`, stored in the AWS S3 development
+bucket `resultsmatter-cbl-development`.
 
-| Test case                               | Input or action                                                                       | Expected result                                                                                                                                                                                             | Actual result                                                                                                                                                                                                                                   |
-|-----------------------------------------|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **1. Initial instructional generation** | Submit the teacher intake form with valid lesson data and instructional requirements. | Retrieve and validate the lesson, generate an adaptation grounded in CBL content, format it, and present it for review.                                                                                     | The end-to-end valid-data path completed successfully during testing. The generated resource was displayed for teacher review.                                                                                                                  |
-| **2. Teacher approval**                 | Select **Approve** on the review form.                                                | Complete the approval path and display the approved resource.                                                                                                                                               | The approval path was exercised. The workflow includes a teacher-approval logging path; complete event coverage remains a refinement item.                                                                                                      |
-| **3. Teacher-requested revision**       | Select **Request Revisions** and enter specific feedback.                             | Return a complete revised adaptation that visibly implements the teacher’s requested changes.                                                                                                               | Revised resources were generated, but the model did not consistently incorporate every requested change. This test demonstrated the revision capability and an important quality limitation.                                                    |
-| **4. Teacher rejection**                | Select **Reject** on the review form.                                                 | End the process without approving the adaptation and display a rejection confirmation.                                                                                                                      | The rejection path was exercised and the confirmation step was reached.                                                                                                                                                                         |
-| **5. Revision limit**                   | Continue requesting revisions until the configured maximum is reached.                | Permit no more than two automated revisions, retain the latest version, and display the maximum-revisions message.                                                                                          | The revision-limit path was implemented and demonstrated during development. Further changes after the limit are assigned to the teacher.                                                                                                       |
-| **6. Event logger**                     | Send a standardized event containing workflow, event, lesson ID, details, and status. | Write the event to the persistent `CBL Event Log` Data Table.                                                                                                                                               | The Event Logger was independently tested with a sample `Pigman_Day15` event and successfully wrote a record to the Data Table.                                                                                                                 |
-| **7. Validation and error handling**    | Exercise the lesson-data validation and error-processing path.                        | Identify missing or invalid lesson data, stop the normal generation path, and record a validation failure. Unexpected execution errors should be captured by the Error Handler and forwarded to the logger. | Type-comparison configuration errors were identified and corrected during development. Subsequent valid-data processing succeeded. The invalid-data path and all unexpected-error scenarios have not yet been exhaustively verified end to end. |
+The test cases below record the inputs, expected behavior, and observed
+results. Where an exact free-text teacher comment or intake value was not
+retained in the execution notes, it is identified descriptively rather
+than reconstructed. The results distinguish completed workflow tests
+from error-handling behavior that still requires end-to-end verification.
+
+## Test Cases
+
+### Test 1. Valid lesson retrieval and initial adaptation generation
+
+- **Input:** Submit the teacher intake form using the *Pigman*, Day 15
+  demonstration lesson. Provide the required instructional focus,
+  student learning needs, available time, and additional instructions,
+  with valid lesson data.
+- **Expected result:** Retrieve `pigman_day_15_test.json` from the S3
+  development bucket; parse and validate the structured lesson; generate
+  an adaptation grounded in the CBL content; format the result for
+  teacher review.
+- **Actual result:** The valid-data workflow completed successfully.
+  The lesson was retrieved and processed, an AI-generated adaptation
+  was formatted, and the resource was displayed for teacher review.
+  The exact free-text intake values were not retained in the test notes.
+
+### Test 2. Teacher approval and final delivery
+
+- **Input:** On the Teacher Review form, select
+  `Approve — Ready for Publication`. Leave the comments field blank.
+- **Expected result:** Route the adaptation through the approval path,
+  complete the workflow, and deliver the approved instructional resource.
+- **Actual result:** The approval execution completed successfully in
+  2 minutes, 45.985 seconds. The approved adaptation was delivered.
+  The intake, S3 retrieval, parsing and validation, AI generation,
+  HTML formatting, review and approval, routing, final display, and
+  PDF output were verified in this run.
+
+### Test 3. First teacher-requested revision
+
+- **Input:** Select `Request Revisions` on the Teacher Review form and
+  submit teacher feedback requesting changes to the generated resource.
+  The exact free-text comment was not retained in the execution notes.
+- **Expected result:** Send the teacher's feedback into the revision
+  path, generate a revised adaptation, and return it for another teacher
+  review.
+- **Actual result:** Revision 1 of 1 completed successfully. The AI
+  generated a revised adaptation and incorporated the submitted
+  feedback. Across development testing, however, incorporation of
+  every teacher instruction was not always consistent; the teacher
+  must review each revision.
+
+### Test 4. Second revision and revision-cycle tracking
+
+- **Input:** After reviewing the first revision, submit a second
+  `Request Revisions` decision with additional feedback asking for
+  organizational improvements. The exact free-text comment was not
+  retained in the execution notes.
+- **Expected result:** Permit the second and final automated revision,
+  generate an updated adaptation, and track that the workflow has
+  reached revision 2 of 2.
+- **Actual result:** Revision 2 of 2 completed successfully. The
+  workflow generated another revised adaptation and incorporated
+  organizational improvements.
+
+### Test 5. Attempt to exceed the revision limit
+
+- **Input:** After two completed revision cycles, submit another
+  `Request Revisions` decision.
+- **Expected result:** Do not start a third automated revision.
+  Retain the latest available adaptation and notify the teacher that
+  the maximum number of revisions has been reached.
+- **Actual result:** The `Maximum Revisions Reached` path executed.
+  The third revision request was blocked, and the latest version
+  was retained.
+
+### Test 6. Teacher rejection
+
+- **Input:** On the Teacher Review form, select
+  `Reject — Do Not Publish`.
+- **Expected result:** Route the adaptation to the rejection path,
+  display a rejection confirmation, and do not treat the resource
+  as approved for publication.
+- **Actual result:** The rejection execution succeeded and reached
+  the rejection-confirmation step.
+
+### Test 7. Event Logger
+
+- **Input:** Send a sample standardized workflow event to the
+  Event Logger with the lesson ID `Pigman_Day15` and the event
+  information required by the logger.
+- **Expected result:** Write the event as a record in the persistent
+  n8n Data Table named `CBL Event Log`.
+- **Actual result:** The Event Logger was independently tested with
+  a sample `Pigman_Day15` event and successfully wrote a record to
+  the `CBL Event Log` Data Table.
+
+### Test 8. Validation and error handling (partial verification)
+
+- **Input:** During development, exercise the validation/conditional
+  logic with a type mismatch in which the value `"true"` was supplied
+  as a string where the workflow expected the Boolean value `true`.
+- **Expected result:** Handle the value consistently, prevent an
+  incorrect conditional route, and ensure that invalid or unexpected
+  conditions are handled and logged rather than silently proceeding.
+- **Actual result:** The type-comparison problem was identified and
+  corrected by enabling **Convert types where required** in the
+  relevant n8n configuration. Subsequent valid-data executions
+  succeeded. This confirms that the configuration issue was corrected;
+  it does **not** establish that the Error Handler has been fully
+  verified end to end with deliberately invalid lesson data or an
+  unexpected execution failure. Those negative-path scenarios remain
+  a testing limitation.
 
 ## Evaluation of Results
 
-Testing demonstrated the feasibility of combining structured curriculum
-content, AI-assisted instructional design, and automated teacher review
-within a single workflow. The most significant instructional limitation
-was the variability of AI responses during revision. Although the model
-generated revised instructional resources, it did not consistently
-incorporate every requested change. This reinforces the importance of
-human oversight and the need for stronger revision verification.
+Development testing demonstrated the main instructional workflow,
+teacher approval, two automated revision cycles, enforcement of the
+revision limit, teacher rejection, and independent event logging.
+The approval test also verified delivery of the final resource and
+PDF output. These results establish a functional proof of concept
+for the principal teacher-facing paths.
 
-The prototype also demonstrated the value of separating operational
-logging and error handling from the primary instructional workflow. The
-Event Logger was independently tested, and the validation configuration
-problems encountered during development were useful in identifying the
-need for more rigorous type and schema validation. Additional testing
-and refinement are necessary to ensure that all failure conditions and
-teacher decisions are accurately recorded.
+Testing also identified limitations. AI-generated revisions did not
+consistently incorporate every teacher instruction, reinforcing the
+need for teacher review and stronger revision verification. A
+type-comparison configuration issue was identified and corrected
+during development. However, deliberate invalid-lesson-data tests
+and unexpected execution failures have not yet been fully traced
+through the Error Handler and Event Logger end to end. The prototype
+therefore requires additional negative-path testing before it could
+be considered production-ready.
 
 # 5. Conclusion
 
