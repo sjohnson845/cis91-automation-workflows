@@ -46,7 +46,7 @@ centralized event logging. The diagram below summarizes the main
 workflow and its supporting logging and error-handling workflows.
 
 <figure>
-<img src="../diagrams/CBL_AI_Architecture.png"
+<img src="diagrams/CBL_AI_Architecture.png"
 alt="CBL-AI Teacher Assistant System Architecture" />
 <figcaption aria-hidden="true">CBL-AI Teacher Assistant System
 Architecture</figcaption>
@@ -54,15 +54,15 @@ Architecture</figcaption>
 
 *Figure 1. CBL-AI Teacher Assistant system architecture. The
 accompanying architecture document is available as
-[CBL_AI_Architecture.pdf](../diagrams/CBL_AI_Architecture.pdf).*
+[CBL_AI_Architecture.pdf](diagrams/CBL_AI_Architecture.pdf).*
 
 ## Workflow Inventory
 
 | Workflow                                  | Purpose                                                                                                                                                                                                                     |
 |-------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **CBL-AI Teacher Assistant - Final Demo** | Main instructional workflow. It collects teacher input, retrieves and validates lesson data, generates an AI-assisted adaptation, formats the result, and presents it for teacher review, approval, rejection, or revision. |
-| **CBL Event Logger**                      | Reusable sub-workflow that receives standardized event information and writes records to the persistent n8n Data Table named `CBL Event Log`.                                                                               |
-| **CBL Error Handler**                     | Error-triggered workflow that captures unexpected execution failures, prepares a standardized error record, and sends it to the CBL Event Logger.                                                                           |
+| [**CBL-AI Teacher Assistant - Final Demo**](workflows/CBL-AI_Teacher_Assistant_Final_Demo.json) | Main instructional workflow. It collects teacher input, retrieves and validates lesson data, generates an AI-assisted adaptation, formats the result, and presents it for teacher review, approval, rejection, or revision. |
+| [**CBL Event Logger**](workflows/CBL_Event_Logger.json)                      | Reusable sub-workflow that receives standardized event information and writes records to the persistent n8n Data Table named `CBL Event Log`.                                                                               |
+| [**CBL Error Handler**](workflows/CBL_Error_Handler.json)                     | Error-triggered workflow that captures unexpected execution failures, prepares a standardized error record, and sends it to the CBL Event Logger.                                                                           |
 
 Separating instructional processing, event logging, and error handling
 supports modularity and provides a foundation for future maintenance and
